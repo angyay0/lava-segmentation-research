@@ -69,4 +69,4 @@ The final command stops before training when a required reference, ignore mask o
 
 Satellite scenes are fetched from public STAC catalogues using the pinned IDs; the six-band chips are generated locally. Auxiliary cumulative lava outlines have separate source terms in `data/external/manifest.json` and are **not** contemporaneous active-lava reference masks. The code license applies only to original code and documentation in this repository.
 
-Use [CITATION.cff](CITATION.cff) to cite a specific released version of this software.
+Use [CITATION.cff](CITATION.cff) to cite the [v0.2.0 release](https://github.com/angyay0/lava-segmentation-research/releases/tag/v0.2.0) of this software.
