@@ -1,0 +1,24 @@
+# Full multi-event experiment (run after `lava-pipeline dataset fetch` + `dataset label` + manual annotation).
+name: full_multievent
+data_dir: data/multievent
+events_file: configs/events.yaml
+split: by_system
+test_events: [la_palma_2021, mauna_loa_2022, tenerife_fire_2023]
+val_events: [fagradalsfjall_2021]
+reference: annotations/reference     # manually corrected masks for every validation/test chip
+require_manual_references: true      # fail before training if any reference is missing
+require_ignore_masks: true           # reviewed 0/255 masks for every validation/test chip
+feature_set: multiband               # multiband (radiometric bands) | composite
+models: [hgb, unet]
+unet:
+  input: multiband                   # multiband (6 bands) | composite (3 channels)
+  patch: 256
+  batch_size: 16
+  epochs: 40
+  base_filters: 32
+  learning_rate: 0.001
+lambda_sweep: [1, 2, 4, 8, 12, 20, 40, 100]
+ablations: true
+runtime_backends: [joblib, onnx, keras, tftrt]
+timeseries_event: la_palma_2021
+output_dir: outputs/full_multievent

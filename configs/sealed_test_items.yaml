@@ -1,0 +1,22 @@
+# Reserved untouched volcanic system: USGS reports active Halema'uma'u lava lake
+# from December 2020 until May 2021. Dates selected by local SCL visibility only.
+# Do not run the model or tune thresholds on this item before independent annotation.
+items:
+  - event: kilauea_summit_2021
+    system: kilauea
+    role: eruption
+    split: test
+    sensor: sentinel-2-l2a
+    date: '2021-03-03'
+    item_id: S2A_5QKB_20210303_0_L2A
+    bbox: [-155.30, 19.39, -155.26, 19.42]
+    local_scl_suggested_ignore_fraction: 0.009462
+  - event: kilauea_summit_2021
+    system: kilauea
+    role: eruption
+    split: test
+    sensor: sentinel-2-l2a
+    date: '2021-05-07'
+    item_id: S2B_4QHG_20210507_0_L2A
+    bbox: [-155.30, 19.39, -155.26, 19.42]
+    local_scl_suggested_ignore_fraction: 0.098104

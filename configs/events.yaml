@@ -1,0 +1,165 @@
+# Catalogue of events used to build the multi-event dataset.
+# Date windows and AOIs are approximate: verify against the Smithsonian Global Volcanism Program (GVP)
+# reports and agency bulletins before analysis. bbox = [lon_min, lat_min, lon_max, lat_max] (EPSG:4326).
+#
+# role:
+#   eruption  -> scenes expected to contain active lava (positives + in-scene negatives)
+#   confuser  -> non-volcanic hot targets (wildfires) that trigger SWIR anomalies (hard negatives)
+#   negative  -> same AOI without activity (background-only scenes)
+#
+# Sentinel-2 L2A coverage before 2019 may be incomplete in some catalogues; Landsat 8/9 (C2 L2) is used
+# as an alternative source when `landsat-c2-l2` is listed.
+
+events:
+  - id: la_palma_2021
+    system: la_palma
+    name: Tajogaite (Cumbre Vieja), La Palma, Spain
+    volcano: Cumbre Vieja
+    role: eruption
+    bbox: [-17.98, 28.56, -17.82, 28.66]
+    start: 2021-09-19
+    end: 2021-12-13
+    sensors: [sentinel-2-l2a, landsat-c2-l2]
+    notes: Tajogaite case study; see De Los Reyes et al. (2024). Ocean entry on 2021-09-28.
+
+  - id: la_palma_2021_pre
+    system: la_palma
+    name: La Palma pre-eruption background
+    volcano: Cumbre Vieja
+    role: negative
+    bbox: [-17.98, 28.56, -17.82, 28.66]
+    start: 2021-06-01
+    end: 2021-09-15
+    sensors: [sentinel-2-l2a]
+
+  - id: fagradalsfjall_2021
+    system: reykjanes
+    name: Geldingadalir, Fagradalsfjall, Iceland
+    volcano: Fagradalsfjall
+    role: eruption
+    bbox: [-22.30, 63.86, -22.18, 63.91]
+    start: 2021-03-19
+    end: 2021-09-18
+    sensors: [sentinel-2-l2a, landsat-c2-l2]
+
+  - id: fagradalsfjall_2022
+    system: reykjanes
+    name: Meradalir, Fagradalsfjall, Iceland
+    volcano: Fagradalsfjall
+    role: eruption
+    bbox: [-22.30, 63.86, -22.18, 63.91]
+    start: 2022-08-03
+    end: 2022-08-21
+    sensors: [sentinel-2-l2a, landsat-c2-l2]
+
+  - id: litli_hrutur_2023
+    system: reykjanes
+    name: Litli-Hrutur, Fagradalsfjall, Iceland
+    volcano: Fagradalsfjall
+    role: eruption
+    bbox: [-22.30, 63.88, -22.18, 63.93]
+    start: 2023-07-10
+    end: 2023-08-05
+    sensors: [sentinel-2-l2a, landsat-c2-l2]
+
+  - id: sundhnukur_2024
+    system: reykjanes
+    name: Sundhnukur crater row, Reykjanes, Iceland (eruption series)
+    volcano: Svartsengi
+    role: eruption
+    bbox: [-22.50, 63.83, -22.36, 63.90]
+    start: 2023-12-18
+    end: 2024-12-09
+    sensors: [sentinel-2-l2a, landsat-c2-l2]
+    notes: Several short fissure eruptions inside the window; many scenes will be inactive.
+
+  - id: mauna_loa_2022
+    system: mauna_loa
+    name: Mauna Loa Northeast Rift Zone, Hawaii, USA
+    volcano: Mauna Loa
+    role: eruption
+    bbox: [-155.70, 19.45, -155.40, 19.70]
+    start: 2022-11-27
+    end: 2022-12-10
+    sensors: [sentinel-2-l2a, landsat-c2-l2]
+
+  - id: kilauea_lerz_2018
+    system: kilauea
+    name: Kilauea Lower East Rift Zone, Hawaii, USA
+    volcano: Kilauea
+    role: eruption
+    bbox: [-154.95, 19.42, -154.80, 19.53]
+    start: 2018-05-03
+    end: 2018-08-04
+    sensors: [landsat-c2-l2, sentinel-2-l2a]
+
+  - id: kilauea_summit_2021
+    system: kilauea
+    name: Halemaumau lava lake, Kilauea, Hawaii, USA
+    volcano: Kilauea
+    role: eruption
+    bbox: [-155.30, 19.39, -155.26, 19.42]
+    start: 2020-12-20
+    end: 2021-05-23
+    sensors: [sentinel-2-l2a, landsat-c2-l2]
+
+  - id: etna_2021
+    system: etna
+    name: Etna paroxysmal sequence, Italy
+    volcano: Etna
+    role: eruption
+    bbox: [14.95, 37.70, 15.10, 37.80]
+    start: 2021-02-16
+    end: 2021-04-01
+    sensors: [sentinel-2-l2a, landsat-c2-l2]
+
+  - id: piton_fournaise_2021
+    system: piton_fournaise
+    name: Piton de la Fournaise, La Reunion, France
+    volcano: Piton de la Fournaise
+    role: eruption
+    bbox: [55.66, -21.30, 55.80, -21.20]
+    start: 2021-04-09
+    end: 2021-05-24
+    sensors: [sentinel-2-l2a, landsat-c2-l2]
+
+  - id: nyiragongo_2021
+    system: nyiragongo
+    name: Nyiragongo flank eruption, DR Congo
+    volcano: Nyiragongo
+    role: eruption
+    bbox: [29.15, -1.70, 29.30, -1.45]
+    start: 2021-05-22
+    end: 2021-06-10
+    sensors: [sentinel-2-l2a, landsat-c2-l2]
+    notes: Persistent cloud cover; few usable scenes expected.
+
+  - id: stromboli_2019
+    system: stromboli
+    name: Stromboli effusive phase, Italy
+    volcano: Stromboli
+    role: eruption
+    bbox: [15.19, 38.78, 15.23, 38.81]
+    start: 2019-07-03
+    end: 2019-08-30
+    sensors: [sentinel-2-l2a, landsat-c2-l2]
+
+  - id: tenerife_fire_2023
+    system: tenerife_fire
+    name: Tenerife wildfire, Spain
+    volcano: null
+    role: confuser
+    bbox: [-16.55, 28.30, -16.35, 28.50]
+    start: 2023-08-15
+    end: 2023-08-27
+    sensors: [sentinel-2-l2a]
+
+  - id: evia_fire_2021
+    system: evia_fire
+    name: Evia (Euboea) wildfire, Greece
+    volcano: null
+    role: confuser
+    bbox: [23.10, 38.75, 23.50, 39.05]
+    start: 2021-08-03
+    end: 2021-08-13
+    sensors: [sentinel-2-l2a]

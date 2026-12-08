@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this repository's released version."
+type: software
+title: "Active lava segmentation from multispectral satellite imagery"
+authors:
+  - given-names: "Angel Eduardo"
+    family-names: "Pérez Cruz"
+version: 0.2.0
+license: MIT

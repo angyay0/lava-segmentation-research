@@ -1,0 +1,23 @@
+# Run only after independent _ref.png and reviewed _ignore.png files exist for every val/test chip.
+# No GPU or TensorFlow is required. A fresh untouched test system is still needed
+# before making generalization claims.
+name: cpu_validated
+model_dir: models/cpu_validated
+data_dir: data/cpu_benchmark
+events_file: configs/events_cpu_benchmark.yaml
+split: by_system
+test_events: [la_palma_2021, mauna_loa_2022, tenerife_fire_2023]
+val_events: [fagradalsfjall_2021]
+reference: annotations/reference_cpu
+require_manual_references: true
+require_ignore_masks: true
+# SCL suggests 98.9% unobservable pixels on this heavily clouded acquisition.
+# Retained as a diagnostic stress scene; excluded from accuracy evaluation.
+exclude_chips: [mauna_loa_2022__sentinel-2-l2a__2022-11-28]
+feature_set: multiband
+models: [hgb]
+lambda_sweep: [4, 8, 12, 20]
+ablations: true
+runtime_backends: [joblib]
+timeseries_event: __none__
+output_dir: outputs/cpu_validated  # preliminary mask-gated analysis

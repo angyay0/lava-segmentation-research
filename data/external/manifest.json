@@ -1,0 +1,27 @@
+{
+  "retrieved_date": "2026-12-07",
+  "purpose": "auxiliary cumulative flow-field reference; NOT active-lava pixel ground truth",
+  "files": [
+    {
+      "path": "lapalma_emsr546/outlines.geojson",
+      "source": "https://mapas.igme.es/gis/rest/services/LaPalma/LaPalma_AnimacionEvolucionLava/MapServer/1/query?where=1%3D1&outFields=*&returnGeometry=true&f=geojson",
+      "size_bytes": 8697361,
+      "sha256": "d649915ccad804f15ca1a537809e049466d5e885f20b85583a3d0930ec72d5fb",
+      "note": "Cumulative lava-flow polygons; 63 dated features; IGME mirror of CEMS EMSR546"
+    },
+    {
+      "path": "fagradalsfjall_2021/outlines_pedersen_etal2022_v12.zip",
+      "source": "https://zenodo.org/records/7866738/files/outlines_pedersen_etal2022_v12.zip?download=1",
+      "size_bytes": 2447251,
+      "sha256": "a73541aca5256037755b8d923dacd7b231c155c9e2cb8c079dce44b39db702d0",
+      "note": "Cumulative lava-flow outlines; Zenodo DOI 10.5281/zenodo.7866738; CC BY 4.0"
+    },
+    {
+      "path": "litli_hrutur_2023/faf_20230712_1256.gpkg",
+      "source": "https://zenodo.org/records/10133203/files/faf_20230712_1256.gpkg?download=1",
+      "size_bytes": 110592,
+      "sha256": "fc4fd7338e6bfe387d7671cdb409bf83ac9c4223257b83b330d1b1a071f02bf3",
+      "note": "Cumulative lava-flow outline of 12 July 2023; Zenodo DOI 10.5281/zenodo.10133203; CC BY-NC 4.0"
+    }
+  ]
+}

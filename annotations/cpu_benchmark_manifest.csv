@@ -1,0 +1,9 @@
+chip_id,split,role,scene_cloud_percent,annotation_status,annotator,reviewer,reviewed_at_utc,notes
+fagradalsfjall_2021__sentinel-2-l2a__2021-05-04,val,eruption,0.10724,pending,,,,
+fagradalsfjall_2021__sentinel-2-l2a__2021-09-11,val,eruption,34.390559,pending,,,,
+la_palma_2021__sentinel-2-l2a__2021-09-30,test,eruption,35.159775,pending,,,,
+mauna_loa_2022__sentinel-2-l2a__2022-11-28,test,eruption,97.163749,excluded_cloud,,,,SCL suggests 98.9% unobservable pixels; diagnostic only.
+mauna_loa_2022__sentinel-2-l2a__2022-12-08,test,eruption,70.114303,pending,,,,Visible hot channel; cloud masking required.
+tenerife_fire_2023__sentinel-2-l2a__2023-08-18,test,confuser,8.569328,pending,,,,Review absence of volcanic lava and unobservable pixels.
+kilauea_summit_2021__sentinel-2-l2a__2021-03-03,test,eruption,14.224488,pending,,,,Reserved sealed test; selected by SCL visibility only; no model inference.
+kilauea_summit_2021__sentinel-2-l2a__2021-05-07,test,eruption,28.815286,pending,,,,Reserved sealed test; selected by SCL visibility only; no model inference.

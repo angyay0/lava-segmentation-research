@@ -1,0 +1,60 @@
+# Frozen acquisition windows for the CPU radiometric extension.
+# All existing pilot scenes are retained; Mauna Loa is a new held-out volcanic system.
+# Mauna Loa's Northeast Rift Zone was active through 2022-12-10 (USGS).
+events:
+  - id: la_palma_2021
+    system: la_palma
+    role: eruption
+    bbox: [-17.98, 28.56, -17.82, 28.66]
+    start: 2021-09-28
+    end: 2021-10-05
+    sensors: [sentinel-2-l2a]
+  - id: fagradalsfjall_2021
+    system: reykjanes
+    role: eruption
+    bbox: [-22.30, 63.86, -22.18, 63.91]
+    start: 2021-05-01
+    end: 2021-09-15
+    sensors: [sentinel-2-l2a]
+  - id: etna_2021
+    system: etna
+    role: eruption
+    bbox: [14.95, 37.70, 15.10, 37.80]
+    start: 2021-02-16
+    end: 2021-03-15
+    sensors: [sentinel-2-l2a]
+  - id: piton_fournaise_2021
+    system: piton_fournaise
+    role: eruption
+    bbox: [55.66, -21.30, 55.80, -21.20]
+    start: 2021-04-09
+    end: 2021-05-05
+    sensors: [sentinel-2-l2a]
+  - id: rhodes_fire_2023
+    system: rhodes_fire
+    role: confuser
+    bbox: [27.88, 36.10, 28.02, 36.22]
+    start: 2023-07-23
+    end: 2023-07-23
+    sensors: [sentinel-2-l2a]
+  - id: tenerife_fire_2023
+    system: tenerife_fire
+    role: confuser
+    bbox: [-16.55, 28.30, -16.35, 28.50]
+    start: 2023-08-15
+    end: 2023-08-27
+    sensors: [sentinel-2-l2a]
+  - id: mauna_loa_2022
+    system: mauna_loa
+    role: eruption
+    bbox: [-155.70, 19.45, -155.40, 19.70]
+    start: 2022-11-28
+    end: 2022-12-08
+    sensors: [sentinel-2-l2a]
+  - id: kilauea_summit_2021
+    system: kilauea
+    role: eruption
+    bbox: [-155.30, 19.39, -155.26, 19.42]
+    start: 2021-03-03
+    end: 2021-05-07
+    sensors: [sentinel-2-l2a]

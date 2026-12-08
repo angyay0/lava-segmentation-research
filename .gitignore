@@ -1,0 +1,22 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Rebuildable products and local review material.
+/models/
+/outputs/
+/data/*
+!/data/external/
+/data/external/*
+!/data/external/manifest.json
+/annotations/*_todo/
+/annotations/reference*/
+/annotations/*.png

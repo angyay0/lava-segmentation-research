@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Active lava reference editor</title>
+  <style>
+    :root { color-scheme: dark; font: 15px/1.45 system-ui, sans-serif; }
+    body { max-width: 1300px; margin: 0 auto; padding: 1rem; background: #111827; color: #f3f4f6; }
+    h1 { margin: .2rem 0; font-size: 1.6rem; }
+    p { max-width: 85ch; }
+    .bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 1rem 0; }
+    .bar > label, .bar > button, .bar > select { padding: .45rem .6rem; background: #263244; border: 1px solid #526174; border-radius: .35rem; }
+    input[type=file] { max-width: 19rem; }
+    button, select, input { font: inherit; }
+    button { color: white; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    #stage { max-height: 72vh; overflow: auto; background: #0b1220; border: 1px solid #526174; }
+    #view { display: block; touch-action: none; cursor: crosshair; }
+    #status { color: #bbd5ff; }
+    .note { color: #d1d5db; font-size: .92rem; }
+  </style>
+</head>
+<body>
+  <h1>Active lava reference editor</h1>
+  <p>Open one <code>*_image.png</code> from <code>cpu_final_todo</code>. Paint <b style="color:#ff6464">active lava</b> in red and <b style="color:#74baff">cloud, ash, missing data or uncertain pixels</b> in blue. Save both masks at the original pixel size. Empty areas count as observable background.</p>
+  <p class="note">The optional pseudo-mask is an algorithm suggestion, not ground truth. Review the SWIR image and acquisition-day evidence independently. A second reviewer should check a declared sample. The test and validation masks must be accepted before reporting IoU.</p>
+
+  <div class="bar">
+    <label>Image <input id="imageFile" type="file" accept="image/png"></label>
+    <label>Optional pseudo-mask <input id="pseudoFile" type="file" accept="image/png"></label>
+    <label>Resume reference <input id="referenceFile" type="file" accept="image/png"></label>
+    <label>Resume ignore mask <input id="ignoreFile" type="file" accept="image/png"></label>
+  </div>
+  <div class="bar">
+    <label>Tool
+      <select id="tool">
+        <option value="lava">Paint lava</option>
+        <option value="eraseLava">Erase lava</option>
+        <option value="ignore">Paint ignore</option>
+        <option value="eraseIgnore">Erase ignore</option>
+      </select>
+    </label>
+    <label>Brush radius <input id="brush" type="range" min="1" max="300" value="12"> <span id="brushValue">12</span> px</label>
+    <label>Zoom <input id="zoom" type="range" min="25" max="200" value="75"> <span id="zoomValue">75</span>%</label>
+    <label><input id="showPseudo" type="checkbox"> Show pseudo-mask in yellow</label>
+    <button id="saveReference" disabled>Download *_ref.png</button>
+    <button id="saveIgnore" disabled>Download *_ignore.png</button>
+  </div>
+  <p id="status">Choose an image to begin. Drag to paint; use the erase tools to correct strokes.</p>
+  <div id="stage"><canvas id="view"></canvas></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const view = $('view'), ctx = view.getContext('2d');
+    const lava = document.createElement('canvas'), lavaCtx = lava.getContext('2d');
+    const ignore = document.createElement('canvas'), ignoreCtx = ignore.getContext('2d');
+    let source = null, pseudoOverlay = null, name = '', drawing = false, last = null;
+
+    function readImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(`Cannot read ${file.name}`)); };
+        img.src = url;
+      });
+    }
+
+    function sizeView() {
+      if (!source) return;
+      const z = Number($('zoom').value) / 100;
+      view.style.width = `${Math.round(view.width * z)}px`;
+      view.style.height = `${Math.round(view.height * z)}px`;
+      $('zoomValue').textContent = $('zoom').value;
+    }
+
+    function render() {
+      if (!source) return;
+      ctx.clearRect(0, 0, view.width, view.height);
+      ctx.drawImage(source, 0, 0);
+      if (pseudoOverlay && $('showPseudo').checked) ctx.drawImage(pseudoOverlay, 0, 0);
+      ctx.save(); ctx.globalAlpha = .65; ctx.drawImage(lava, 0, 0); ctx.drawImage(ignore, 0, 0); ctx.restore();
+    }
+
+    function position(event) {
+      const r = view.getBoundingClientRect();
+      return { x: (event.clientX - r.left) * view.width / r.width,
+               y: (event.clientY - r.top) * view.height / r.height };
+    }
+
+    function stroke(point) {
+      const mode = $('tool').value;
+      const maskCtx = mode.endsWith('Ignore') || mode === 'ignore' ? ignoreCtx : lavaCtx;
+      const erase = mode.startsWith('erase');
+      const radius = Number($('brush').value);
+      maskCtx.save();
+      maskCtx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
+      maskCtx.strokeStyle = maskCtx.fillStyle = mode.toLowerCase().includes('ignore') ? '#58aaff' : '#ff5050';
+      maskCtx.lineWidth = radius * 2; maskCtx.lineCap = 'round'; maskCtx.lineJoin = 'round';
+      maskCtx.beginPath();
+      if (last) { maskCtx.moveTo(last.x, last.y); maskCtx.lineTo(point.x, point.y); maskCtx.stroke(); }
+      else { maskCtx.arc(point.x, point.y, radius, 0, Math.PI * 2); maskCtx.fill(); }
+      maskCtx.restore(); last = point; render();
+    }
+
+    async function loadMask(file, targetCtx, color) {
+      const img = await readImage(file);
+      if (img.width !== view.width || img.height !== view.height) throw new Error('Mask dimensions do not match the image.');
+      const tmp = document.createElement('canvas'); tmp.width = img.width; tmp.height = img.height;
+      const t = tmp.getContext('2d'); t.drawImage(img, 0, 0);
+      const pixels = t.getImageData(0, 0, tmp.width, tmp.height);
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        const active = pixels.data[i] > 127;
+        pixels.data[i] = color[0]; pixels.data[i + 1] = color[1]; pixels.data[i + 2] = color[2];
+        pixels.data[i + 3] = active ? 255 : 0;
+      }
+      targetCtx.clearRect(0, 0, view.width, view.height);
+      targetCtx.putImageData(pixels, 0, 0); render();
+    }
+
+    function saveMask(maskCtx, suffix) {
+      const out = document.createElement('canvas'); out.width = view.width; out.height = view.height;
+      const o = out.getContext('2d');
+      const src = maskCtx.getImageData(0, 0, out.width, out.height);
+      const pixels = o.createImageData(out.width, out.height);
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        const value = src.data[i + 3] > 0 ? 255 : 0;
+        pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value;
+        pixels.data[i + 3] = 255;
+      }
+      o.putImageData(pixels, 0, 0);
+      const a = document.createElement('a'); a.download = `${name}_${suffix}.png`; a.href = out.toDataURL('image/png'); a.click();
+    }
+
+    $('imageFile').addEventListener('change', async event => {
+      if (!event.target.files[0]) return;
+      try {
+        source = await readImage(event.target.files[0]);
+        name = event.target.files[0].name.replace(/_image\.png$/i, '').replace(/\.png$/i, '');
+        for (const c of [view, lava, ignore]) { c.width = source.width; c.height = source.height; }
+        pseudoOverlay = null; $('pseudoFile').value = ''; $('referenceFile').value = ''; $('ignoreFile').value = '';
+        sizeView(); render();
+        $('saveReference').disabled = $('saveIgnore').disabled = false;
+        $('status').textContent = `${name}: ${view.width} × ${view.height} pixels. Save both masks, including an all-black ignore mask if every pixel is observable.`;
+      } catch (e) { $('status').textContent = e.message; }
+    });
+    $('pseudoFile').addEventListener('change', async e => {
+      try { const pseudo = await readImage(e.target.files[0]);
+        if (pseudo.width !== view.width || pseudo.height !== view.height) throw new Error('Pseudo-mask dimensions do not match.');
+        pseudoOverlay = document.createElement('canvas');
+        pseudoOverlay.width = view.width; pseudoOverlay.height = view.height;
+        const t = pseudoOverlay.getContext('2d'); t.drawImage(pseudo, 0, 0);
+        const data = t.getImageData(0, 0, view.width, view.height);
+        for (let i = 0; i < data.data.length; i += 4) {
+          const on = data.data[i] > 127;
+          data.data[i] = 255; data.data[i + 1] = 220; data.data[i + 2] = 0;
+          data.data[i + 3] = on ? 105 : 0;
+        }
+        t.putImageData(data, 0, 0);
+        render();
+      } catch (err) { pseudoOverlay = null; $('status').textContent = err.message; }
+    });
+    $('referenceFile').addEventListener('change', async e => {
+      try { await loadMask(e.target.files[0], lavaCtx, [255, 80, 80]); }
+      catch (err) { $('status').textContent = err.message; }
+    });
+    $('ignoreFile').addEventListener('change', async e => {
+      try { await loadMask(e.target.files[0], ignoreCtx, [88, 170, 255]); }
+      catch (err) { $('status').textContent = err.message; }
+    });
+    $('zoom').addEventListener('input', sizeView);
+    $('brush').addEventListener('input', () => { $('brushValue').textContent = $('brush').value; });
+    $('showPseudo').addEventListener('change', render);
+    view.addEventListener('pointerdown', e => { if (!source) return; drawing = true; last = null; view.setPointerCapture(e.pointerId); stroke(position(e)); });
+    view.addEventListener('pointermove', e => { if (drawing) stroke(position(e)); });
+    for (const type of ['pointerup', 'pointercancel']) view.addEventListener(type, () => { drawing = false; last = null; });
+    $('saveReference').addEventListener('click', () => saveMask(lavaCtx, 'ref'));
+    $('saveIgnore').addEventListener('click', () => saveMask(ignoreCtx, 'ignore'));
+  </script>
+</body>
+</html>

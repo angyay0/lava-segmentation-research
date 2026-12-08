@@ -1,0 +1,17 @@
+# CPU-only radiometric extension. Pseudo-label metrics are diagnostic until independent masks exist.
+name: cpu_benchmark
+model_dir: models/cpu_benchmark
+data_dir: data/cpu_benchmark
+events_file: configs/events_cpu_benchmark.yaml
+split: by_system
+test_events: [la_palma_2021, mauna_loa_2022, tenerife_fire_2023]
+val_events: [fagradalsfjall_2021]
+reference: pseudo
+require_manual_references: false
+feature_set: multiband
+models: [hgb]
+lambda_sweep: []
+ablations: false
+runtime_backends: [joblib]
+timeseries_event: __none__
+output_dir: outputs/cpu_benchmark
